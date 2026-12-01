@@ -249,7 +249,7 @@ textarea.input { min-height: 84px; resize: vertical; }
 .pick--picked .pick__name { text-decoration: line-through; color: var(--muted); }
 .pick__name { font-weight: 650; }
 .pick small { color: var(--muted); }
-[dir='auto'] { unicode-bidi: plaintext; }
+[dir='auto'] { unicode-bidi: plaintext; text-align: left; }
 body { overflow-x: clip; }
 
 .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
