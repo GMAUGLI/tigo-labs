@@ -1,0 +1,572 @@
+{
+ "productListData": {
+  "storeId": "613",
+  "communications": [
+   {
+    "itemKey": {
+     "itemType": "ART",
+     "itemNo": "81305807"
+    },
+    "itemKeyGlobal": {
+     "itemType": "ART",
+     "itemNo": "81305807"
+    },
+    "productNameGlobal": "POÄNG",
+    "isBreathTakingItem": false,
+    "isNew": false,
+    "numberOfPackages": 1,
+    "localisedCommunications": [
+     {
+      "languageCode": "he",
+      "countryCode": "IL",
+      "productName": "POÄNG",
+      "productType": {
+       "id": "10051",
+       "name": "מסגרת כורסה"
+      },
+      "measurements": {},
+      "packageMeasurements": [
+       {
+        "type": "HEIGHT",
+        "typeName": "גובה",
+        "textMetric": "7 ס\"מ",
+        "textImperial": "2 ¾ \"",
+        "valueMetric": "7",
+        "valueImperial": "2.75",
+        "unitMetric": "ס\"מ",
+        "unitImperial": "inch",
+        "packNo": 1
+       },
+       {
+        "type": "LENGTH",
+        "typeName": "אורך",
+        "textMetric": "73 ס\"מ",
+        "textImperial": "29 \"",
+        "valueMetric": "73",
+        "valueImperial": "29",
+        "unitMetric": "ס\"מ",
+        "unitImperial": "inch",
+        "packNo": 1
+       },
+       {
+        "type": "NETWEIGHT",
+        "typeName": "משקל נטו",
+        "textMetric": "7.65 ק\"ג",
+        "textImperial": "‎16 lb 14 oz‏",
+        "valueMetric": "7.65",
+        "valueImperial": "‎16.875",
+        "unitMetric": "ק\"ג",
+        "unitImperial": "pound",
+        "packNo": 1
+       },
+       {
+        "type": "VOLUME",
+        "typeName": "נפח",
+        "textMetric": "34.3 ל'",
+        "textImperial": "‎1.21 cu.ft‏",
+        "valueMetric": "34.3",
+        "valueImperial": "‎1.21",
+        "unitMetric": "ל'",
+        "unitImperial": "cu.ft‏",
+        "packNo": 1
+       },
+       {
+        "type": "WEIGHT",
+        "typeName": "משקל",
+        "textMetric": "8.37 ק\"ג",
+        "textImperial": "‎18 lb 7 oz‏",
+        "valueMetric": "8.37",
+        "valueImperial": "‎18.438",
+        "unitMetric": "ק\"ג",
+        "unitImperial": "pound",
+        "packNo": 1
+       },
+       {
+        "type": "WIDTH",
+        "typeName": "רוחב",
+        "textMetric": "67 ס\"מ",
+        "textImperial": "26 ¼ \"",
+        "valueMetric": "67",
+        "valueImperial": "26.25",
+        "unitMetric": "ס\"מ",
+        "unitImperial": "inch",
+        "packNo": 1
+       }
+      ],
+      "validDesign": {
+       "text": "פורניר ליבנה"
+      },
+      "media": [
+       {
+        "id": "0098368",
+        "peNo": "PE177918",
+        "typeNo": "00001",
+        "typeName": "MAIN_PRODUCT_IMAGE",
+        "name": "POÄNG frm ach birch veneer",
+        "altText": "POÄNG מסגרת כורסה, פורניר ליבנה",
+        "variants": [
+         {
+          "quality": "S5",
+          "height": 2000,
+          "width": 2000,
+          "fileMimeType": "image/jpeg",
+          "fileName": "65988_PE177918_S5.JPG",
+          "href": "https://www.ikea.com/il/he/images/products/poaeng-armchair-frame-birch-veneer__65988_pe177918_s5.jpg"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "salesPrices": [
+   {
+    "classUnitKey": {
+     "classUnitType": "RU",
+     "classUnitCode": "IL"
+    },
+    "itemKey": {
+     "itemType": "ART",
+     "itemNo": "81305807"
+    },
+    "salesPrices": [
+     {
+      "currencyCode": "ILS",
+      "type": "RegularSalesUnitPrice",
+      "priceExclTax": 250,
+      "priceInclTax": 295,
+      "indicativeTotalTax": 45
+     }
+    ],
+    "isUnitPricePreferred": false,
+    "updateDateTime": "2025-12-19T13:39:42.942051611Z",
+    "currencyRank": [
+     "ILS"
+    ]
+   }
+  ],
+  "availabilities": [
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-11-26T09:44:27.407Z"
+       },
+       "quantity": 18,
+       "updateDateTime": "2026-11-26T09:44:27.407Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "CUSTOMER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-11-26T09:44:27.407Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-11-26T09:44:27.407Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "206",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    }
+   },
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-12-01T10:21:54.393Z"
+       },
+       "quantity": 10,
+       "updateDateTime": "2026-12-01T10:21:54.393Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "CUSTOMER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-12-01T10:21:54.393Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-12-01T10:21:54.393Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "217",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    }
+   },
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-12-01T00:16:38.580Z"
+       },
+       "quantity": 5,
+       "updateDateTime": "2026-12-01T00:16:38.580Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "CUSTOMER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-12-01T00:16:38.580Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-12-01T00:16:38.580Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "318",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    }
+   },
+   {
+    "availableForCashCarry": false,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": false
+      },
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-11-25T09:56:46.183Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-05-28T11:06:19.767Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "523",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    }
+   },
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-11-23T06:11:41.060Z"
+       },
+       "quantity": 19,
+       "updateDateTime": "2026-11-23T06:11:41.060Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "CUSTOMER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-11-23T06:11:41.060Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-11-23T06:11:41.060Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "531",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    }
+   },
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-11-22T10:52:32.363Z"
+       },
+       "quantity": 50,
+       "updateDateTime": "2026-11-22T10:52:32.363Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "CUSTOMER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-11-22T10:52:32.363Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-11-22T10:52:32.363Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "613",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    }
+   },
+   {
+    "availableForCashCarry": false,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": false
+      },
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-11-25T09:56:46.183Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-11-25T09:56:46.183Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "737",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    }
+   },
+   {
+    "availableForCashCarry": false,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": false
+      },
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-11-25T09:56:46.183Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-11-25T09:56:46.183Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "738",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    }
+   },
+   {
+    "availableForHomeDelivery": false,
+    "buyingOption": {
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": false,
+       "reason": {
+        "code": "NOT_IN_RANGE",
+        "message": ""
+       }
+      },
+      "updateDateTime": "2026-08-31T21:50:59.346Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "IL",
+     "classUnitType": "RU"
+    },
+    "enableQtyPicker": true,
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    },
+    "salesLimitation": {
+     "maxQuantity": 99
+    }
+   }
+  ],
+  "salesLocations": [
+   {
+    "classUnitKey": {
+     "classUnitCode": "613",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "81305807",
+     "itemType": "ART"
+    },
+    "salesLocations": [
+     {
+      "aisleAndBin": {
+       "aisle": "14",
+       "bin": "B"
+      },
+      "division": "SELF_SERVE",
+      "id": "14B000",
+      "recommendationRank": 1,
+      "type": "AISLE_AND_BIN"
+     }
+    ]
+   }
+  ]
+ }
+}

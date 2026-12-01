@@ -1,0 +1,54 @@
+{
+  "name": "tigo-labs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TIGO Labs — order management for The IKEA Guy",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch src/server/main.ts",
+    "dev:web": "vite",
+    "build": "npm run build:web && npm run build:server",
+    "build:web": "vite build",
+    "build:server": "rm -rf dist/server && esbuild src/server/main.ts src/server/cli.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outdir=dist/server --sourcemap && cp -r src/server/db/migrations dist/server/migrations",
+    "start": "node --enable-source-maps dist/server/main.js",
+    "migrate": "tsx src/server/cli.ts migrate",
+    "user:create": "tsx src/server/cli.ts user:create",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --project unit --project integration",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:live": "vitest run --project live",
+    "test:e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tanstack/react-query": "^5.108.4",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^9.2.5",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,48 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *" # daily: detect IKEA API contract changes early
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tigo
+          POSTGRES_PASSWORD: tigo_ci_only
+          POSTGRES_DB: tigo_labs_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tigo" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://tigo:tigo_ci_only@localhost:5432/tigo_labs_test
+      E2E_DATABASE_URL: postgres://tigo:tigo_ci_only@localhost:5432/tigo_labs_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm test
+      - run: npm run build
+      - name: Live IKEA contract tests
+        run: npm run test:live
+      - name: E2E (production bundle, real IKEA)
+        run: |
+          PGPASSWORD=tigo_ci_only psql -h localhost -U tigo -d tigo_labs_test -c "CREATE DATABASE tigo_labs_e2e"
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Docker image builds
+        run: docker build -t tigo-labs:ci .

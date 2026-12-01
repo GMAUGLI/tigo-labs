@@ -1,0 +1,583 @@
+{
+ "productListData": {
+  "storeId": "613",
+  "communications": [
+   {
+    "itemKey": {
+     "itemType": "SPR",
+     "itemNo": "59552787"
+    },
+    "itemKeyGlobal": {
+     "itemType": "SPR",
+     "itemNo": "59552787"
+    },
+    "productNameGlobal": "PAX / BERGSBO",
+    "isBreathTakingItem": false,
+    "isNew": false,
+    "numberOfPackages": 5,
+    "childItems": [
+     {
+      "quantity": 1,
+      "itemKey": {
+       "itemType": "ART",
+       "itemNo": "80458207"
+      },
+      "itemKeyGlobal": {
+       "itemType": "ART",
+       "itemNo": "80458207"
+      }
+     },
+     {
+      "quantity": 2,
+      "itemKey": {
+       "itemType": "ART",
+       "itemNo": "30160407"
+      },
+      "itemKeyGlobal": {
+       "itemType": "ART",
+       "itemNo": "30160407"
+      }
+     },
+     {
+      "quantity": 2,
+      "itemKey": {
+       "itemType": "ART",
+       "itemNo": "30214504"
+      },
+      "itemKeyGlobal": {
+       "itemType": "ART",
+       "itemNo": "30214504"
+      }
+     }
+    ],
+    "localisedCommunications": [
+     {
+      "languageCode": "he",
+      "countryCode": "IL",
+      "productName": "PAX / BERGSBO",
+      "productType": {
+       "id": "27983",
+       "name": "ארון בגדים"
+      },
+      "measurements": {
+       "referenceMeasurements": [
+        {
+         "metric": "‎100x60x236 ס\"מ‏",
+         "imperial": "‎39 3/8x23 5/8x93 1/8 \"‏"
+        }
+       ]
+      },
+      "validDesign": {
+       "text": "לבן/לבן"
+      },
+      "media": [
+       {
+        "id": "0021998",
+        "peNo": "PE235587",
+        "typeNo": "00001",
+        "typeName": "MAIN_PRODUCT_IMAGE",
+        "name": "PAX wrd 2d 100x60x236 white/Bergsbo white",
+        "altText": "PAX / BERGSBO ארון בגדים, לבן/לבן, ‎100x60x236 ס\"מ‏",
+        "variants": [
+         {
+          "quality": "S5",
+          "height": 2000,
+          "width": 2000,
+          "fileMimeType": "image/jpeg",
+          "fileName": "0096110_PE235587_S5.JPG",
+          "href": "https://www.ikea.com/il/he/images/products/pax-bergsbo-wardrobe-combination-white-white__0096110_pe235587_s5.jpg"
+         }
+        ],
+        "aspectRatio": {
+         "x": 1,
+         "y": 1
+        },
+        "orientation": "SQUARE"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "salesPrices": [
+   {
+    "classUnitKey": {
+     "classUnitType": "RU",
+     "classUnitCode": "IL"
+    },
+    "itemKey": {
+     "itemType": "SPR",
+     "itemNo": "59552787"
+    },
+    "salesPrices": [
+     {
+      "currencyCode": "ILS",
+      "type": "RegularSalesUnitPrice",
+      "priceExclTax": 1046.6,
+      "priceInclTax": 1235,
+      "indicativeTotalTax": 188.4
+     }
+    ],
+    "isUnitPricePreferred": false,
+    "updateDateTime": "2026-08-31T21:04:23.675089268Z",
+    "currencyRank": [
+     "ILS"
+    ]
+   }
+  ],
+  "availabilities": [
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-12-01T12:44:15.627Z"
+       },
+       "quantity": 27,
+       "updateDateTime": "2026-12-01T12:44:15.627Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "COWORKER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-12-01T12:44:15.627Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-12-01T12:44:15.627Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "206",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   },
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-12-01T15:10:53.763Z"
+       },
+       "quantity": 44,
+       "updateDateTime": "2026-12-01T15:10:53.763Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "COWORKER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-12-01T15:10:53.763Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-12-01T15:10:53.763Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "217",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   },
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-11-27T03:37:30.740Z"
+       },
+       "quantity": 16,
+       "updateDateTime": "2026-11-27T03:37:30.740Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "CUSTOMER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-11-27T03:37:30.740Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-11-27T03:37:30.740Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "318",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   },
+   {
+    "availableForCashCarry": false,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": false
+      },
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-09-18T02:29:29.336Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-06-22T20:19:41.000Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "523",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   },
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-11-25T12:28:54.847Z"
+       },
+       "quantity": 59,
+       "updateDateTime": "2026-11-25T12:28:54.847Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "COWORKER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-11-25T12:28:54.847Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-11-25T12:28:54.847Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "531",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   },
+   {
+    "availableForCashCarry": true,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "availability": {
+       "probability": {
+        "thisDay": {
+         "colour": {
+          "rgbDec": "10,138,0",
+          "rgbHex": "#0A8A00",
+          "token": "colour-positive"
+         },
+         "messageType": "HIGH_IN_STOCK"
+        },
+        "updateDateTime": "2026-12-01T17:20:22.497Z"
+       },
+       "quantity": 85,
+       "updateDateTime": "2026-12-01T17:20:22.497Z"
+      },
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": true
+      },
+      "tags": [
+       "COWORKER_PICKUP"
+      ],
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-12-01T17:20:22.497Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-12-01T17:20:22.497Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "613",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   },
+   {
+    "availableForCashCarry": false,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": false
+      },
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-09-18T02:29:29.336Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-06-22T20:19:41.000Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "737",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   },
+   {
+    "availableForCashCarry": false,
+    "buyingOption": {
+     "cashCarry": {
+      "active": true,
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": false
+      },
+      "unitOfMeasure": "PIECE",
+      "updateDateTime": "2026-09-18T02:29:29.336Z"
+     },
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "range": {
+       "inRange": false
+      },
+      "updateDateTime": "2026-06-22T20:19:41.000Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "738",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   },
+   {
+    "availableForHomeDelivery": false,
+    "buyingOption": {
+     "clickCollect": {
+      "active": false,
+      "range": {
+       "inRange": false
+      }
+     },
+     "homeDelivery": {
+      "eligibleForStockNotification": false,
+      "range": {
+       "inRange": false,
+       "reason": {
+        "code": "NOT_IN_RANGE",
+        "message": ""
+       }
+      },
+      "updateDateTime": "2026-08-31T21:36:02.857Z"
+     }
+    },
+    "classUnitKey": {
+     "classUnitCode": "IL",
+     "classUnitType": "RU"
+    },
+    "enableQtyPicker": true,
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    },
+    "salesLimitation": {
+     "maxQuantity": 99
+    }
+   }
+  ],
+  "salesLocations": [
+   {
+    "childItems": [
+     {
+      "itemKey": {
+       "itemNo": "80458207",
+       "itemType": "ART"
+      },
+      "salesLocations": [
+       {
+        "division": "WAREHOUSE",
+        "id": "401600",
+        "recommendationRank": 1,
+        "type": "CONTACT_STAFF"
+       }
+      ]
+     },
+     {
+      "itemKey": {
+       "itemNo": "30160407",
+       "itemType": "ART"
+      },
+      "salesLocations": [
+       {
+        "division": "WAREHOUSE",
+        "id": "400900",
+        "recommendationRank": 1,
+        "type": "CONTACT_STAFF"
+       }
+      ]
+     },
+     {
+      "itemKey": {
+       "itemNo": "30214504",
+       "itemType": "ART"
+      },
+      "salesLocations": [
+       {
+        "division": "WAREHOUSE",
+        "id": "400400",
+        "recommendationRank": 1,
+        "type": "CONTACT_STAFF"
+       }
+      ]
+     }
+    ],
+    "classUnitKey": {
+     "classUnitCode": "613",
+     "classUnitType": "STO"
+    },
+    "itemKey": {
+     "itemNo": "59552787",
+     "itemType": "SPR"
+    }
+   }
+  ]
+ }
+}
