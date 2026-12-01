@@ -31,6 +31,16 @@ describe('public order form', () => {
     expect(list.orders[0]).toMatchObject({ source: 'intake', importStatus: 'ok', itemLines: 1 });
   });
 
+  it('stores the requested shopping date separately from the confirmed one', async () => {
+    t.ikea.lists.set('PUB001', [{ itemNo: '20207410', itemQty: '1' }]);
+    const future = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+    const res = await submit({ requestedDate: future }, '10.0.0.3');
+    expect(res.statusCode, res.body).toBe(201);
+    const o = (await admin.get(`/api/orders?queue=new&q=%23${res.json().reference}`)).json().orders[0];
+    expect(o).toMatchObject({ requestedDate: future, deliveryDate: null });
+    expect((await submit({ requestedDate: '2020-01-01' }, '10.0.0.3')).statusCode).toBe(400);
+  });
+
   it('is idempotent for double submits', async () => {
     t.ikea.lists.set('PUB001', [{ itemNo: '20207410', itemQty: '1' }]);
     const key = randomUUID();

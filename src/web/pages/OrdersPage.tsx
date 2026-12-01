@@ -142,9 +142,10 @@ function OrderCard({ order: o }: { order: OrderSummary }) {
           <strong>{formatILS(o.extraFee)}</strong>
         </div>
       </div>
-      {o.importStatus !== 'ok' || o.stockIssueCount > 0 || o.deliveryDate ? (
+      {o.importStatus !== 'ok' || o.stockIssueCount > 0 || o.deliveryDate || o.requestedDate ? (
         <div className="flags">
           {o.deliveryDate ? <span className="chip chip--ok">Shopping {formatDate(o.deliveryDate)}</span> : null}
+          {!o.deliveryDate && o.requestedDate ? <span className="chip">Asked for {formatDate(o.requestedDate)}</span> : null}
           {o.importStatus === 'failed' ? <span className="chip chip--danger">Import failed</span> : null}
           {o.importStatus === 'pending' ? <span className="chip chip--warn">Import pending</span> : null}
           {o.importStatus === 'partial' ? <span className="chip chip--warn">Some items not found</span> : null}

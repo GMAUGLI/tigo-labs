@@ -33,6 +33,7 @@ export interface OrderRow {
   working_list_url: string | null;
   store_id: string;
   delivery_date: string | null;
+  requested_date: string | null;
   service_fee: number;
   manual_total: number | null;
   pricing_rules: PricingRules;
@@ -65,6 +66,7 @@ export interface NewOrder {
   customerListCode: string | null;
   storeId: string;
   deliveryDate: string | null;
+  requestedDate?: string | null;
   serviceFee: number;
   pricingRules: PricingRules;
   idempotencyKey: string | null;
@@ -74,8 +76,8 @@ export async function insertOrder(db: Queryable, o: NewOrder): Promise<{ id: str
   const { rows } = await db.query<{ id: string; number: number }>(
     `INSERT INTO customer_order
        (status, source, client_name, phone, phone_normalized, email, address, customer_notes, internal_notes,
-        customer_list_url, customer_list_code, store_id, delivery_date, service_fee, pricing_rules, idempotency_key)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+        customer_list_url, customer_list_code, store_id, delivery_date, service_fee, pricing_rules, idempotency_key, requested_date)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
      RETURNING id, number`,
     [
       o.status ?? 'NEW',
@@ -94,6 +96,7 @@ export async function insertOrder(db: Queryable, o: NewOrder): Promise<{ id: str
       o.serviceFee,
       JSON.stringify(o.pricingRules),
       o.idempotencyKey,
+      o.requestedDate ?? null,
     ],
   );
   return rows[0]!;
@@ -216,7 +219,7 @@ export async function refreshTotals(tx: Queryable, orderId: string): Promise<voi
 
 const SUMMARY_COLUMNS = `
   id, number, status, source, client_name AS "clientName", phone, email, address, store_id AS "storeId",
-  delivery_date AS "deliveryDate", item_lines AS "itemLines", packages, extra_fee AS "extraFee",
+  delivery_date AS "deliveryDate", requested_date AS "requestedDate", item_lines AS "itemLines", packages, extra_fee AS "extraFee",
   COALESCE(manual_total, ikea_total + service_fee + extra_fee) AS total, import_status AS "importStatus",
   stock_issue_count AS "stockIssueCount", created_at AS "createdAt", updated_at AS "updatedAt"`;
 
@@ -395,6 +398,7 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
     address: o.address,
     storeId: o.store_id,
     deliveryDate: o.delivery_date,
+    requestedDate: o.requested_date,
     itemLines: totals.itemLines,
     packages: totals.packages,
     extraFee: totals.extraFee,

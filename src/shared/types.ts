@@ -39,6 +39,7 @@ export interface OrderSummary {
   address: string;
   storeId: string;
   deliveryDate: string | null;
+  requestedDate: string | null;
   itemLines: number;
   packages: number;
   extraFee: Agorot;

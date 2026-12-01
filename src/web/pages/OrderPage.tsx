@@ -279,6 +279,12 @@ function ClientCard(ctx: Ctx) {
           <span>Shopping date</span>
           <strong>{order.deliveryDate ? formatDate(order.deliveryDate) : 'Not scheduled'}</strong>
         </div>
+        {order.requestedDate ? (
+          <div className="row">
+            <span>Client asked for</span>
+            <span>{formatDate(order.requestedDate)}</span>
+          </div>
+        ) : null}
         <div className="row">
           <span>IKEA store</span>
           <span>{storeName(order.storeId)}</span>
@@ -717,8 +723,8 @@ function ItemsCard({ order, applyOrder, onError }: Ctx) {
 }
 
 const GROUPS: { kind: LocationKind; title: string }[] = [
-  { kind: 'AISLE', title: 'Self-serve · aisle / bin' },
   { kind: 'DEPARTMENT', title: 'Market hall & departments' },
+  { kind: 'AISLE', title: 'Self-serve · aisle / bin' },
   { kind: 'STAFF', title: 'Ask staff · warehouse pick-up' },
   { kind: 'NONE', title: 'No location' },
 ];

@@ -73,7 +73,7 @@ describe('mapper on recorded IKEA data', () => {
     const req = Object.fromEntries(pickLines.map((p) => [p.itemNo, p.qtyRequired]));
     expect(req).toMatchObject({ '00394318': 2, '81305807': 1, '80458207': 2, '30160407': 4, '30214504': 5, '99999999': 3 });
     expect(pickLines.find((p) => p.itemNo === '00394318')!.parents).toEqual(['39240787']);
-    // Self-serve aisles come first in aisle/bin order, unknown items last.
+    // No market-hall items here, so self-serve aisles (aisle/bin order) come first; unknown items last.
     expect(pickLines[0]!.location.kind).toBe('AISLE');
     expect(pickLines.at(-1)).toMatchObject({ itemNo: '99999999', stockStatus: 'UNKNOWN', location: { kind: 'NONE' } });
   });

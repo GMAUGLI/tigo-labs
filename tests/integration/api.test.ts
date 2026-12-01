@@ -129,6 +129,10 @@ describe('order from an IKEA share link (synthetic list, recorded real catalog d
     expect(pick['20640200']!.locationLabel).toBe('Market hall');
     expect(pick['20522046']!.locationLabel).toBe('00/C');
     expect(d.pickLines.every((p) => p.stockStatus === 'OK')).toBe(true);
+    // Store route: market hall first, then self-serve aisles, then staff / warehouse pick-up.
+    const kinds = d.pickLines.map((p) => p.locationKind);
+    expect(kinds.indexOf('DEPARTMENT')).toBe(0);
+    expect(kinds.lastIndexOf('AISLE')).toBeLessThan(kinds.indexOf('STAFF'));
     expect(d.events.map((e) => e.type)).toEqual(['imported', 'created']);
   });
 

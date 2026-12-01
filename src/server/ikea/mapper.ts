@@ -245,7 +245,9 @@ export function packagesPerUnit(m: ItemMeta, meta: Map<string, ItemMeta>): numbe
   return sum;
 }
 
-const KIND_RANK: Record<LocationKind, number> = { AISLE: 0, DEPARTMENT: 1, STAFF: 2, NONE: 3 };
+// Order of the walk through an IKEA store (kept from TIGO Stable): showroom / market hall,
+// then the self-serve warehouse aisles, then items collected via staff, then unknown.
+const KIND_RANK: Record<LocationKind, number> = { DEPARTMENT: 0, AISLE: 1, STAFF: 2, NONE: 3 };
 
 export function comparePickLines(
   a: { location: Pick<ResolvedLocation, 'kind' | 'aisle' | 'bin'>; name: string },

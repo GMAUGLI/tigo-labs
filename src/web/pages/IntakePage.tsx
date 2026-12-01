@@ -9,7 +9,7 @@ const T = {
   en: {
     title: 'Order from IKEA with delivery',
     steps: ['Create a Favourites list on the IKEA Israel website or app', 'Press “Share” and copy the link', 'Paste the link below and add your delivery details'],
-    name: 'Full name', phone: 'Phone', email: 'E-mail (optional)', address: 'Delivery address', list: 'IKEA list link', notes: 'Notes (optional)',
+    name: 'Full name', phone: 'Phone', email: 'E-mail (optional)', address: 'Delivery address', list: 'IKEA list link', notes: 'Notes (optional)', date: 'Preferred IKEA shopping date (optional)', dateHint: 'We will confirm the final date with you.',
     submit: 'Send order', sending: 'Checking your list with IKEA…',
     required: 'Required field', contact: 'Enter a phone number or an e-mail',
     thanks: 'Thank you! Your order has been received', ref: 'Order number', next: 'We will contact you soon with the final price and delivery date.', another: 'Send another order',
@@ -22,7 +22,7 @@ const T = {
   ru: {
     title: 'Заказ из IKEA с доставкой',
     steps: ['Соберите список «Избранное» на сайте или в приложении IKEA Israel', 'Нажмите «Поделиться» и скопируйте ссылку', 'Вставьте ссылку ниже и укажите данные для доставки'],
-    name: 'Имя и фамилия', phone: 'Телефон', email: 'E-mail (необязательно)', address: 'Адрес доставки', list: 'Ссылка на список IKEA', notes: 'Комментарий (необязательно)',
+    name: 'Имя и фамилия', phone: 'Телефон', email: 'E-mail (необязательно)', address: 'Адрес доставки', list: 'Ссылка на список IKEA', notes: 'Комментарий (необязательно)', date: 'Желаемая дата закупки в IKEA (необязательно)', dateHint: 'Окончательную дату мы согласуем с вами.',
     submit: 'Отправить заказ', sending: 'Проверяем список в IKEA…',
     required: 'Обязательное поле', contact: 'Укажите телефон или e-mail',
     thanks: 'Спасибо! Заказ получен', ref: 'Номер заказа', next: 'Мы скоро свяжемся с вами, чтобы подтвердить итоговую стоимость и дату доставки.', another: 'Отправить ещё один заказ',
@@ -35,7 +35,7 @@ const T = {
   he: {
     title: 'הזמנה מאיקאה עם משלוח',
     steps: ['צרו רשימת מועדפים באתר או באפליקציה של איקאה ישראל', 'לחצו על „שיתוף” והעתיקו את הקישור', 'הדביקו את הקישור כאן ומלאו את פרטי המשלוח'],
-    name: 'שם מלא', phone: 'טלפון', email: 'אימייל (לא חובה)', address: 'כתובת למשלוח', list: 'קישור לרשימת איקאה', notes: 'הערות (לא חובה)',
+    name: 'שם מלא', phone: 'טלפון', email: 'אימייל (לא חובה)', address: 'כתובת למשלוח', list: 'קישור לרשימת איקאה', notes: 'הערות (לא חובה)', date: 'תאריך מועדף לקנייה באיקאה (לא חובה)', dateHint: 'את התאריך הסופי נתאם איתכם.',
     submit: 'שליחת הזמנה', sending: 'בודקים את הרשימה באיקאה…',
     required: 'שדה חובה', contact: 'נא להזין טלפון או אימייל',
     thanks: 'תודה! ההזמנה התקבלה', ref: 'מספר הזמנה', next: 'ניצור איתכם קשר בהקדם עם המחיר הסופי ומועד המשלוח.', another: 'שליחת הזמנה נוספת',
@@ -62,7 +62,7 @@ export function IntakePage() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = T[lang];
   const cfg = useQuery({ queryKey: ['public-config'], queryFn: () => api<{ intakeEnabled: boolean; businessName: string; storeName: string }>('/api/public/config') });
-  const [form, setForm] = useState({ clientName: '', phone: '', email: '', address: '', listUrl: '', notes: '', website: '' });
+  const [form, setForm] = useState({ clientName: '', phone: '', email: '', address: '', listUrl: '', notes: '', requestedDate: '', website: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<number | null>(null);
@@ -99,7 +99,7 @@ export function IntakePage() {
     try {
       const r = await api<{ reference: number }>('/api/public/orders', {
         method: 'POST',
-        body: { ...form, phone: form.phone || null, email: form.email || null, notes: form.notes || null, website: form.website || undefined, idempotencyKey: key },
+        body: { ...form, phone: form.phone || null, email: form.email || null, notes: form.notes || null, requestedDate: form.requestedDate || null, website: form.website || undefined, idempotencyKey: key },
       });
       setDone(r.reference);
       setKey(crypto.randomUUID());
@@ -139,7 +139,7 @@ export function IntakePage() {
             className="btn"
             onClick={() => {
               setDone(null);
-              setForm({ clientName: '', phone: '', email: '', address: '', listUrl: '', notes: '', website: '' });
+              setForm({ clientName: '', phone: '', email: '', address: '', listUrl: '', notes: '', requestedDate: '', website: '' });
             }}
           >
             {t.another}
@@ -183,6 +183,11 @@ export function IntakePage() {
             <label htmlFor="i-address">{t.address}</label>
             <textarea id="i-address" className="input" autoComplete="street-address" value={form.address} onChange={set('address')} maxLength={300} aria-invalid={!!errors.address} />
             {errors.address ? <span className="error">{errors.address}</span> : null}
+          </div>
+          <div className="field">
+            <label htmlFor="i-date">{t.date}</label>
+            <input id="i-date" className="input" type="date" min={new Date().toISOString().slice(0, 10)} value={form.requestedDate} onChange={set('requestedDate')} />
+            {errors.requestedDate ? <span className="error">{errors.requestedDate}</span> : <span className="hint">{t.dateHint}</span>}
           </div>
           <div className="field">
             <label htmlFor="i-notes">{t.notes}</label>

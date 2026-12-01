@@ -56,6 +56,9 @@ export const intakeSchema = z
     ...contactFields,
     listUrl: z.string().trim().min(1, 'IKEA list link is required').max(500),
     notes: optionalText(2000),
+    requestedDate: isoDate
+      .refine((d) => d >= new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), 'The date is in the past')
+      .nullish(),
     website: z.string().max(200).optional(), // honeypot: real users never fill it
     idempotencyKey: z.string().uuid().optional(),
   })
@@ -204,6 +207,7 @@ export class OrdersService {
           customerListCode: ref.code,
           storeId: settings.defaultStoreId,
           deliveryDate: null,
+          requestedDate: input.requestedDate ?? null,
           serviceFee: settings.serviceFeeDefault,
           pricingRules: pick(settings, ['serviceFeeDefault', 'freeItemLines', 'extraItemFee', 'roundingStep']),
           idempotencyKey: input.idempotencyKey ?? null,

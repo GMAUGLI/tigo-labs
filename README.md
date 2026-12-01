@@ -10,7 +10,7 @@
 | Стек | TypeScript · Node.js 22 · Fastify 5 · PostgreSQL 16 · React 19 + Vite |
 | Развёртывание | один Docker-контейнер + PostgreSQL; любая платформа (VPS, Render, Fly, Replit) |
 | Данные IKEA | живые: цены, остатки, ячейки склада, комплекты — из API, которым пользуется сам ikea.com |
-| Тесты | 90 unit/integration · 3 live-теста против IKEA · 6 E2E (iPhone + desktop) |
+| Тесты | 91 unit/integration · 3 live-теста против IKEA · 6 E2E (iPhone + desktop) |
 
 ## Возможности
 
