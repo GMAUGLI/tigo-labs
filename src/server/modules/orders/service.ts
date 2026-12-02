@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { withTx, type Db } from '../../db/pool';
 import { IkeaError, type IkeaClient, type ListLine } from '../../ikea/client';
-import { buildOrderContent, indexProductData, missingChildNumbers, resolveLocation, stockStatus } from '../../ikea/mapper';
+import { buildOrderContent, indexProductData, missingChildNumbers, resolveLocation, setStockStatus, stockStatus } from '../../ikea/mapper';
 import { AppError, badRequest, conflict, notFound } from '../../lib/errors';
 import { getSettings } from '../settings';
 import { addEvent, findByIdempotencyKey, getOrderRow, insertOrder, refreshTotals, replaceContent } from './repo';
@@ -9,6 +9,7 @@ import { parseListReference, parseItemLines } from '../../../shared/ikea-ref';
 import { normalizePhone } from '../../../shared/phone';
 import { canTransition, ORDER_STATUSES, transitionNeedsReason, type OrderStatus } from '../../../shared/status';
 import { isKnownStore } from '../../../shared/stores';
+import { ELEVATOR_OPTIONS, FLOOR_OPTIONS } from '../../../shared/pricing';
 import type { OrderSource } from '../../../shared/types';
 
 const optionalText = (max: number) =>
@@ -21,6 +22,9 @@ const optionalText = (max: number) =>
 
 const money = z.number().int().min(0).max(10_000_000);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD').refine((s) => !Number.isNaN(Date.parse(s)), 'Invalid date');
+
+const floorField = z.enum(FLOOR_OPTIONS).nullish().transform((v) => v ?? null);
+const elevatorField = z.enum(ELEVATOR_OPTIONS).nullish().transform((v) => v ?? null);
 
 const contactFields = {
   clientName: z.string().trim().min(1, 'Client name is required').max(120),
@@ -43,6 +47,8 @@ export const createOrderSchema = z
     internalNotes: optionalText(4000),
     storeId: z.string().refine(isKnownStore, 'Unknown store').optional(),
     deliveryDate: isoDate.nullish(),
+    apartmentFloor: floorField,
+    elevator: elevatorField,
     source: z.discriminatedUnion('type', [
       z.object({ type: z.literal('list'), url: z.string().trim().min(1).max(500) }),
       z.object({ type: z.literal('items'), text: z.string().max(20_000) }),
@@ -56,6 +62,8 @@ export const intakeSchema = z
     ...contactFields,
     listUrl: z.string().trim().min(1, 'IKEA list link is required').max(500),
     notes: optionalText(2000),
+    apartmentFloor: floorField,
+    elevator: elevatorField,
     requestedDate: isoDate
       .refine((d) => d >= new Date(Date.now() - 86_400_000).toISOString().slice(0, 10), 'The date is in the past')
       .nullish(),
@@ -79,6 +87,12 @@ export const updateOrderSchema = z
     deliveryDate: isoDate.nullable().optional(),
     serviceFee: money.optional(),
     manualTotal: z.number().int().positive().max(10_000_000).nullable().optional(),
+    apartmentFloor: z.enum(FLOOR_OPTIONS).nullable().optional(),
+    elevator: z.enum(ELEVATOR_OPTIONS).nullable().optional(),
+    /** null = use the standard fee from the client's answers; 0 = waived. */
+    stairFeeOverride: money.nullable().optional(),
+    shoppingDateFlag: z.enum(['FLEXIBLE', 'NEEDS_RESCHEDULE']).nullable().optional(),
+    requestedDate: isoDate.nullable().optional(),
   })
   .strict();
 
@@ -148,8 +162,10 @@ export class OrdersService {
         customerListCode: listRef?.code ?? null,
         storeId: input.storeId ?? settings.defaultStoreId,
         deliveryDate: input.deliveryDate ?? null,
+        apartmentFloor: input.apartmentFloor,
+        elevator: input.elevator,
         serviceFee: settings.serviceFeeDefault,
-        pricingRules: pick(settings, ['serviceFeeDefault', 'freeItemLines', 'extraItemFee', 'roundingStep']),
+        pricingRules: pick(settings, ['serviceFeeDefault', 'freeItemLines', 'extraItemFee', 'roundingStep', 'stairFeeFirstFloor', 'stairFeePerExtraFloor']),
         idempotencyKey: null,
       });
       await addEvent(tx, o.id, actor.id, 'created', { source: input.source.type });
@@ -208,8 +224,10 @@ export class OrdersService {
           storeId: settings.defaultStoreId,
           deliveryDate: null,
           requestedDate: input.requestedDate ?? null,
+          apartmentFloor: input.apartmentFloor,
+          elevator: input.elevator,
           serviceFee: settings.serviceFeeDefault,
-          pricingRules: pick(settings, ['serviceFeeDefault', 'freeItemLines', 'extraItemFee', 'roundingStep']),
+          pricingRules: pick(settings, ['serviceFeeDefault', 'freeItemLines', 'extraItemFee', 'roundingStep', 'stairFeeFirstFloor', 'stairFeePerExtraFloor']),
           idempotencyKey: input.idempotencyKey ?? null,
         });
         await addEvent(tx, o.id, null, 'created', { source: 'intake' });
@@ -259,7 +277,26 @@ export class OrdersService {
       await this.markImportFailed(orderId, actorId, error);
       return { importStatus: 'failed', error } satisfies ImportOutcome;
     }
+    if (lines.length === 0) {
+      const error = new AppError(422, 'LIST_EMPTY', 'This IKEA list is empty.');
+      await this.markImportFailed(orderId, actorId, error);
+      return { importStatus: 'failed', error } satisfies ImportOutcome;
+    }
     return this.applyLines(orderId, lines, actorId, 'imported', { code, from });
+  }
+
+  /** Item metadata including nested combinations, fetched level by level (max 12, like Stable). */
+  private async fetchProductTree(storeId: string, itemNos: string[]) {
+    const opts = { retailUnit: this.market.retailUnit };
+    const meta = indexProductData(await this.ikea.getItemsMeta(storeId, itemNos), storeId, opts);
+    const requested = new Set(itemNos);
+    for (let depth = 0; depth < 12; depth += 1) {
+      const missing = missingChildNumbers(meta).filter((n) => !requested.has(n));
+      if (missing.length === 0) break;
+      missing.forEach((n) => requested.add(n));
+      for (const [k, v] of indexProductData(await this.ikea.getItemsMeta(storeId, missing), storeId, opts)) meta.set(k, v);
+    }
+    return meta;
   }
 
   /** Fetches IKEA metadata for lines (outside any DB transaction) and stores the result. */
@@ -274,13 +311,7 @@ export class OrdersService {
     if (!order) throw notFound('Order');
     let content: ReturnType<typeof buildOrderContent>;
     try {
-      const data = await this.ikea.getItemsMeta(order.store_id, lines.map((l) => l.itemNo));
-      const meta = indexProductData(data, order.store_id);
-      const missing = missingChildNumbers(meta);
-      if (missing.length > 0) {
-        const childData = await this.ikea.getItemsMeta(order.store_id, missing);
-        for (const [k, v] of indexProductData(childData, order.store_id)) meta.set(k, v);
-      }
+      const meta = await this.fetchProductTree(order.store_id, lines.map((l) => l.itemNo));
       content = buildOrderContent(lines, meta);
     } catch (err) {
       const error = toImportError(err);
@@ -303,7 +334,8 @@ export class OrdersService {
         ...eventData,
         lines: content.items.length,
         notFound: notFoundCount,
-        stockIssues: content.pickLines.filter((p) => p.stockStatus !== 'OK').length,
+        stockIssues:
+          content.pickLines.filter((p) => p.stockStatus !== 'OK').length + content.items.filter((i) => i.setStockStatus).length,
       });
     });
     return { importStatus };
@@ -328,9 +360,17 @@ export class OrdersService {
       [orderId],
     );
     if (lines.length === 0) throw new AppError(422, 'NOTHING_TO_CHECK', 'This order has no items yet');
+    const { rows: sets } = await this.db.query<{ id: number; item_no: string; qty: number }>(
+      `SELECT id, item_no, qty FROM order_item WHERE order_id = $1 AND item_type = 'SPR'`,
+      [orderId],
+    );
     let meta: ReturnType<typeof indexProductData>;
     try {
-      meta = indexProductData(await this.ikea.getItemsMeta(order.store_id, lines.map((l) => l.item_no)), order.store_id);
+      meta = indexProductData(
+        await this.ikea.getItemsMeta(order.store_id, [...lines.map((l) => l.item_no), ...sets.map((s) => s.item_no)]),
+        order.store_id,
+        { retailUnit: this.market.retailUnit },
+      );
     } catch (err) {
       throw toImportError(err);
     }
@@ -361,6 +401,12 @@ export class OrdersService {
           ],
         );
       }
+      for (const s of sets) {
+        const m = meta.get(s.item_no);
+        const status = setStockStatus(m, s.qty);
+        if (status) issues += 1;
+        await tx.query('UPDATE order_item SET set_stock_status = $2, set_stock = $3 WHERE id = $1', [s.id, status, status ? (m?.stock ?? null) : null]);
+      }
       await tx.query('UPDATE customer_order SET availability_checked_at = $2, version = version + 1 WHERE id = $1', [orderId, now]);
       await refreshTotals(tx, orderId);
       await addEvent(tx, orderId, actor.id, 'availability_checked', { articles: lines.length, stockIssues: issues });
@@ -389,7 +435,7 @@ export class OrdersService {
         sets.push(`${col} = $${values.length}`);
         changed.push(key);
         // Values are recorded only for non-personal fields; personal data stays in the order row.
-        if (key === 'serviceFee' || key === 'manualTotal' || key === 'deliveryDate' || key === 'storeId') {
+        if (['serviceFee', 'manualTotal', 'stairFeeOverride', 'apartmentFloor', 'elevator', 'deliveryDate', 'requestedDate', 'shoppingDateFlag', 'storeId'].includes(key)) {
           diffs[key] = { from: current, to: value };
         }
       };
@@ -414,6 +460,11 @@ export class OrdersService {
       set('delivery_date', fields.deliveryDate, 'deliveryDate', order.delivery_date);
       set('service_fee', fields.serviceFee, 'serviceFee', order.service_fee);
       set('manual_total', fields.manualTotal, 'manualTotal', order.manual_total);
+      set('apartment_floor', fields.apartmentFloor, 'apartmentFloor', order.apartment_floor);
+      set('elevator', fields.elevator, 'elevator', order.elevator);
+      set('stair_fee_override', fields.stairFeeOverride, 'stairFeeOverride', order.stair_fee_override);
+      set('shopping_date_flag', fields.shoppingDateFlag, 'shoppingDateFlag', order.shopping_date_flag);
+      set('requested_date', fields.requestedDate, 'requestedDate', order.requested_date);
       if (sets.length === 0) return;
       await tx.query(`UPDATE customer_order SET ${sets.join(', ')}, version = version + 1, updated_at = now() WHERE id = $1`, values);
       await refreshTotals(tx, orderId);
@@ -442,6 +493,7 @@ export class OrdersService {
         orderId,
         input.to satisfies OrderStatus,
       ]);
+      await refreshTotals(tx, orderId);
       await addEvent(tx, orderId, actor.id, 'status_changed', { from, to: input.to, reason: input.reason });
     });
   }

@@ -166,6 +166,34 @@ describe('order from an IKEA share link (synthetic list, recorded real catalog d
     expect(retry.json().order.totals.ikeaTotal).toBe(24500);
   });
 
+  it('fails the import of an empty IKEA list with a clear reason', async () => {
+    t.ikea.lists.set('EMPTY1', []);
+    const res = await admin.post('/api/orders', { ...SYNTHETIC_CLIENT, source: { type: 'list', url: 'EMPTY1' } });
+    expect(res.statusCode).toBe(201);
+    const d = await detail(res.json().id);
+    expect(d).toMatchObject({ importStatus: 'failed', importError: 'This IKEA list is empty.' });
+  });
+
+  it('closing an order never leaves a pending stair fee', async () => {
+    const o = await createFromList('STAIR1', [['20207410', 1]], { apartmentFloor: 'other', elevator: 'no' });
+    let d = await detail(o.id);
+    expect(d.totals.final).toBe(false);
+    for (const to of ['CONFIRMED', 'PURCHASED', 'DELIVERED'] as const) {
+      d = (await admin.post(`/api/orders/${o.id}/status`, { version: d.version, to })).json().order;
+    }
+    expect(d.totals).toMatchObject({ stairFee: 0, final: true });
+  });
+
+  it('reports weight and the longest package from IKEA data', async () => {
+    const o = await createFromList('LOG001', [['20207410', 2]]);
+    const d = await detail(o.id);
+    expect(d.logistics).toMatchObject({ totalWeightKg: 17.2, largest: { itemNo: '20207410', maxSideCm: 203 }, oversized: [], maxPackageSideCm: 220 });
+    const s = (await admin.get('/api/settings')).json().settings;
+    await admin.put('/api/settings', { ...s, maxPackageSideCm: 200 });
+    expect((await detail(o.id)).logistics.oversized.map((x) => x.itemNo)).toEqual(['20207410']);
+    await admin.put('/api/settings', s);
+  });
+
   it('marks unknown article numbers as partial instead of failing the order', async () => {
     const o = await createFromList('SYN003', [['20207410', 1], ['99999999', 2]]);
     expect(o.importStatus).toBe('partial');
@@ -207,7 +235,7 @@ describe('order lifecycle', () => {
   });
 
   it('edits fees, manual total and client data with audit history', async () => {
-    const o = await createFromList('SYN012', [['20207410', 2]]);
+    const o = await createFromList('SYN012', [['20207410', 2]], { apartmentFloor: '0' }); // ground floor: no stair fee
     let d = await detail(o.id);
     let res = await admin.patch(`/api/orders/${o.id}`, { version: d.version, serviceFee: 20000, manualTotal: 65000, deliveryDate: '2026-12-10' });
     expect(res.statusCode, res.body).toBe(200);

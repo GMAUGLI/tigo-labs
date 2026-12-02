@@ -62,7 +62,8 @@ describe('client message', () => {
       }),
     );
     expect(text).toContain('Currently OUT OF STOCK at IKEA Eshtaol:\n- BERGSBO — 202.074.10');
-    expect(text).toContain('Not enough stock at IKEA Eshtaol:\n- KOMPLEMENT — 002.145.05 (need 6, available 2)');
+    expect(text).toContain('Limited stock at IKEA Eshtaol:\n- KOMPLEMENT — 002.145.05 — only 2 available, requested 6');
+    expect(text).toContain('No changes will be made without your approval.');
     expect(text).not.toContain('BILLY');
     expect(text).not.toContain('All items are currently available');
   });

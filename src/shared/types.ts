@@ -1,11 +1,12 @@
 import type { Agorot } from './money';
-import type { PricingRules, Totals } from './pricing';
+import type { ApartmentFloor, ElevatorAnswer, PricingRules, Totals } from './pricing';
 import type { OrderStatus } from './status';
 
 export type StockStatus = 'OK' | 'LOW' | 'OUT' | 'UNKNOWN';
 export type LocationKind = 'AISLE' | 'DEPARTMENT' | 'STAFF' | 'NONE';
 export type ImportStatus = 'pending' | 'ok' | 'partial' | 'failed';
 export type OrderSource = 'operator' | 'intake';
+export type ShoppingDateFlag = 'FLEXIBLE' | 'NEEDS_RESCHEDULE';
 export type UserRole = 'admin' | 'operator';
 
 export interface StoreInfo {
@@ -16,6 +17,8 @@ export interface StoreInfo {
 
 export interface AppSettings extends PricingRules {
   defaultStoreId: string;
+  /** Any known package side above this needs a manual vehicle-fit check (Stable: 220 cm). */
+  maxPackageSideCm: number;
   deliveryTimeText: string;
   businessName: string;
   intakeEnabled: boolean;
@@ -44,6 +47,8 @@ export interface OrderSummary {
   packages: number;
   extraFee: Agorot;
   total: Agorot;
+  /** false = some price or fee is still pending; the total must not be quoted as final. */
+  totalFinal: boolean;
   importStatus: ImportStatus;
   stockIssueCount: number;
   createdAt: string;
@@ -66,9 +71,12 @@ export interface OrderItemDto {
   qty: number;
   unitPrice: Agorot | null;
   familyPrice: Agorot | null;
-  packagesPerUnit: number;
+  packagesPerUnit: number | null;
   children: ChildRef[];
   found: boolean;
+  /** Availability of a combination as a whole (null for articles or when fine). */
+  setStockStatus: 'LOW' | 'OUT' | null;
+  setStock: number | null;
 }
 
 export interface PickLineDto {
@@ -86,6 +94,16 @@ export interface PickLineDto {
   parents: string[];
   picked: boolean;
   checkedAt: string;
+  unitWeightG: number | null;
+  maxSideMm: number | null;
+}
+
+export interface Logistics {
+  /** null when the weight of any article is unknown (never a partial sum). */
+  totalWeightKg: number | null;
+  largest: { itemNo: string; name: string; maxSideCm: number } | null;
+  oversized: { itemNo: string; name: string; maxSideCm: number }[];
+  maxPackageSideCm: number;
 }
 
 export interface OrderEventDto {
@@ -105,8 +123,14 @@ export interface OrderDetail extends OrderSummary {
   workingListUrl: string | null;
   serviceFee: Agorot;
   manualTotal: Agorot | null;
+  apartmentFloor: ApartmentFloor | null;
+  elevator: ElevatorAnswer | null;
+  stairFeeOverride: Agorot | null;
+  stairFeeStandard: Agorot | null;
+  shoppingDateFlag: ShoppingDateFlag | null;
   pricingRules: PricingRules;
   totals: Totals;
+  logistics: Logistics;
   importError: string | null;
   importedAt: string | null;
   availabilityCheckedAt: string | null;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, ApiError } from '../api';
 import { parseListReference } from '../../shared/ikea-ref';
+import { ELEVATOR_OPTIONS, FLOOR_OPTIONS, type ApartmentFloor, type ElevatorAnswer } from '../../shared/pricing';
 
 type Lang = 'en' | 'ru' | 'he';
 
@@ -10,6 +11,10 @@ const T = {
     title: 'Order from IKEA with delivery',
     steps: ['Create a Favourites list on the IKEA Israel website or app', 'Press “Share” and copy the link', 'Paste the link below and add your delivery details'],
     name: 'Full name', phone: 'Phone', email: 'E-mail (optional)', address: 'Delivery address', list: 'IKEA list link', notes: 'Notes (optional)', date: 'Preferred IKEA shopping date (optional)', dateHint: 'We will confirm the final date with you.',
+    floor: 'Which floor is the apartment on?', elevator: 'Is there an elevator that reaches your floor?', choose: 'Choose…',
+    floors: { '0': 'Ground floor — street level', '1': '1st floor above ground', '2': '2nd floor', '3': '3rd floor', '4': '4th floor', '5': '5th floor', '6': '6th floor', '7': '7th floor', '8': '8th floor', '9': '9th floor', '10+': '10th floor or higher', other: 'Basement / other' } as Record<ApartmentFloor, string>,
+    elevators: { yes: 'Yes', no: 'No', unsure: 'Not sure' } as Record<ElevatorAnswer, string>,
+    stairsHint: 'Without an elevator, carrying up the stairs is charged separately.',
     submit: 'Send order', sending: 'Checking your list with IKEA…',
     required: 'Required field', contact: 'Enter a phone number or an e-mail',
     thanks: 'Thank you! Your order has been received', ref: 'Order number', next: 'We will contact you soon with the final price and delivery date.', another: 'Send another order',
@@ -23,6 +28,10 @@ const T = {
     title: 'Заказ из IKEA с доставкой',
     steps: ['Соберите список «Избранное» на сайте или в приложении IKEA Israel', 'Нажмите «Поделиться» и скопируйте ссылку', 'Вставьте ссылку ниже и укажите данные для доставки'],
     name: 'Имя и фамилия', phone: 'Телефон', email: 'E-mail (необязательно)', address: 'Адрес доставки', list: 'Ссылка на список IKEA', notes: 'Комментарий (необязательно)', date: 'Желаемая дата закупки в IKEA (необязательно)', dateHint: 'Окончательную дату мы согласуем с вами.',
+    floor: 'На каком этаже квартира?', elevator: 'Есть ли лифт до вашего этажа?', choose: 'Выберите…',
+    floors: { '0': 'На уровне улицы (без лестницы)', '1': '1-й над уровнем улицы', '2': '2-й над уровнем улицы', '3': '3-й над уровнем улицы', '4': '4-й над уровнем улицы', '5': '5-й над уровнем улицы', '6': '6-й над уровнем улицы', '7': '7-й над уровнем улицы', '8': '8-й над уровнем улицы', '9': '9-й над уровнем улицы', '10+': '10-й и выше', other: 'Подвал / другое' } as Record<ApartmentFloor, string>,
+    elevators: { yes: 'Да', no: 'Нет', unsure: 'Не знаю' } as Record<ElevatorAnswer, string>,
+    stairsHint: 'Без лифта подъём по лестнице оплачивается отдельно.',
     submit: 'Отправить заказ', sending: 'Проверяем список в IKEA…',
     required: 'Обязательное поле', contact: 'Укажите телефон или e-mail',
     thanks: 'Спасибо! Заказ получен', ref: 'Номер заказа', next: 'Мы скоро свяжемся с вами, чтобы подтвердить итоговую стоимость и дату доставки.', another: 'Отправить ещё один заказ',
@@ -36,6 +45,10 @@ const T = {
     title: 'הזמנה מאיקאה עם משלוח',
     steps: ['צרו רשימת מועדפים באתר או באפליקציה של איקאה ישראל', 'לחצו על „שיתוף” והעתיקו את הקישור', 'הדביקו את הקישור כאן ומלאו את פרטי המשלוח'],
     name: 'שם מלא', phone: 'טלפון', email: 'אימייל (לא חובה)', address: 'כתובת למשלוח', list: 'קישור לרשימת איקאה', notes: 'הערות (לא חובה)', date: 'תאריך מועדף לקנייה באיקאה (לא חובה)', dateHint: 'את התאריך הסופי נתאם איתכם.',
+    floor: 'באיזו קומה הדירה?', elevator: 'האם יש מעלית שמגיעה לקומה שלכם?', choose: 'בחרו…',
+    floors: { '0': 'קומת קרקע (גובה הרחוב)', '1': 'קומה 1', '2': 'קומה 2', '3': 'קומה 3', '4': 'קומה 4', '5': 'קומה 5', '6': 'קומה 6', '7': 'קומה 7', '8': 'קומה 8', '9': 'קומה 9', '10+': 'קומה 10 ומעלה', other: 'מרתף / אחר' } as Record<ApartmentFloor, string>,
+    elevators: { yes: 'כן', no: 'לא', unsure: 'לא בטוח/ה' } as Record<ElevatorAnswer, string>,
+    stairsHint: 'ללא מעלית, סחיבה במדרגות מתומחרת בנפרד.',
     submit: 'שליחת הזמנה', sending: 'בודקים את הרשימה באיקאה…',
     required: 'שדה חובה', contact: 'נא להזין טלפון או אימייל',
     thanks: 'תודה! ההזמנה התקבלה', ref: 'מספר הזמנה', next: 'ניצור איתכם קשר בהקדם עם המחיר הסופי ומועד המשלוח.', another: 'שליחת הזמנה נוספת',
@@ -62,7 +75,7 @@ export function IntakePage() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = T[lang];
   const cfg = useQuery({ queryKey: ['public-config'], queryFn: () => api<{ intakeEnabled: boolean; businessName: string; storeName: string }>('/api/public/config') });
-  const [form, setForm] = useState({ clientName: '', phone: '', email: '', address: '', listUrl: '', notes: '', requestedDate: '', website: '' });
+  const [form, setForm] = useState({ clientName: '', phone: '', email: '', address: '', listUrl: '', notes: '', requestedDate: '', apartmentFloor: '', elevator: '', website: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<number | null>(null);
@@ -99,7 +112,7 @@ export function IntakePage() {
     try {
       const r = await api<{ reference: number }>('/api/public/orders', {
         method: 'POST',
-        body: { ...form, phone: form.phone || null, email: form.email || null, notes: form.notes || null, requestedDate: form.requestedDate || null, website: form.website || undefined, idempotencyKey: key },
+        body: { ...form, phone: form.phone || null, email: form.email || null, notes: form.notes || null, requestedDate: form.requestedDate || null, apartmentFloor: form.apartmentFloor || null, elevator: form.elevator || null, website: form.website || undefined, idempotencyKey: key },
       });
       setDone(r.reference);
       setKey(crypto.randomUUID());
@@ -139,7 +152,7 @@ export function IntakePage() {
             className="btn"
             onClick={() => {
               setDone(null);
-              setForm({ clientName: '', phone: '', email: '', address: '', listUrl: '', notes: '', requestedDate: '', website: '' });
+              setForm({ clientName: '', phone: '', email: '', address: '', listUrl: '', notes: '', requestedDate: '', apartmentFloor: '', elevator: '', website: '' });
             }}
           >
             {t.another}
@@ -183,6 +196,31 @@ export function IntakePage() {
             <label htmlFor="i-address">{t.address}</label>
             <textarea id="i-address" className="input" autoComplete="street-address" value={form.address} onChange={set('address')} maxLength={300} aria-invalid={!!errors.address} />
             {errors.address ? <span className="error">{errors.address}</span> : null}
+          </div>
+          <div className="grid-2">
+            <div className="field">
+              <label htmlFor="i-floor">{t.floor}</label>
+              <select id="i-floor" className="input" value={form.apartmentFloor} onChange={set('apartmentFloor')}>
+                <option value="">{t.choose}</option>
+                {FLOOR_OPTIONS.map((f) => (
+                  <option key={f} value={f}>
+                    {t.floors[f]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="i-elevator">{t.elevator}</label>
+              <select id="i-elevator" className="input" value={form.elevator} onChange={set('elevator')}>
+                <option value="">{t.choose}</option>
+                {ELEVATOR_OPTIONS.map((v) => (
+                  <option key={v} value={v}>
+                    {t.elevators[v]}
+                  </option>
+                ))}
+              </select>
+              <span className="hint">{t.stairsHint}</span>
+            </div>
           </div>
           <div className="field">
             <label htmlFor="i-date">{t.date}</label>

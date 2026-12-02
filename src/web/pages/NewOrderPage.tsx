@@ -4,6 +4,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../api';
 import { Field, useToast } from '../components/ui';
 import { parseItemLines, parseListReference } from '../../shared/ikea-ref';
+import { ELEVATOR_OPTIONS, FLOOR_OPTIONS } from '../../shared/pricing';
+import { ELEVATOR_LABELS, FLOOR_LABELS } from '../labels';
 
 type SourceType = 'list' | 'items' | 'none';
 
@@ -11,7 +13,7 @@ export function NewOrderPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
-  const [form, setForm] = useState({ clientName: '', phone: '', email: '', address: '', customerNotes: '', listUrl: '', items: '' });
+  const [form, setForm] = useState({ clientName: '', phone: '', email: '', address: '', customerNotes: '', listUrl: '', items: '', apartmentFloor: '', elevator: '' });
   const [sourceType, setSourceType] = useState<SourceType>('list');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value });
@@ -54,6 +56,8 @@ export function NewOrderPage() {
       email: form.email || null,
       address: form.address,
       customerNotes: form.customerNotes || null,
+      apartmentFloor: form.apartmentFloor || null,
+      elevator: form.elevator || null,
       source:
         sourceType === 'list' ? { type: 'list', url: form.listUrl } : sourceType === 'items' ? { type: 'items', text: form.items } : { type: 'none' },
     });
@@ -82,6 +86,29 @@ export function NewOrderPage() {
         <Field label="Delivery address" htmlFor="n-address" error={errors.address}>
           <textarea id="n-address" className="input" value={form.address} onChange={set('address')} maxLength={300} aria-invalid={!!errors.address} />
         </Field>
+
+        <div className="grid-2">
+          <Field label="Floor" htmlFor="n-floor">
+            <select id="n-floor" className="input" value={form.apartmentFloor} onChange={set('apartmentFloor')}>
+              <option value="">Unknown — decide the stair fee later</option>
+              {FLOOR_OPTIONS.map((f) => (
+                <option key={f} value={f}>
+                  {FLOOR_LABELS[f]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Elevator to that floor" htmlFor="n-elevator">
+            <select id="n-elevator" className="input" value={form.elevator} onChange={set('elevator')}>
+              <option value="">Unknown</option>
+              {ELEVATOR_OPTIONS.map((v) => (
+                <option key={v} value={v}>
+                  {ELEVATOR_LABELS[v]}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
 
         <div className="field">
           <span className="label">Items come from</span>

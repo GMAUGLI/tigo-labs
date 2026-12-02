@@ -9,7 +9,9 @@ import { agorotToShekels, formatILS, parseShekelInput } from '../../shared/money
 import { telLink, whatsappLink } from '../../shared/phone';
 import { STATUS_LABELS, TRANSITIONS, transitionNeedsReason, type OrderStatus } from '../../shared/status';
 import { IL_STORES, storeName } from '../../shared/stores';
-import type { AppSettings, LocationKind, OrderDetail, OrderEventDto, PickLineDto, StoreInfo } from '../../shared/types';
+import { ELEVATOR_OPTIONS, FLOOR_OPTIONS, type ApartmentFloor, type ElevatorAnswer } from '../../shared/pricing';
+import { DATE_FLAG_LABELS, ELEVATOR_LABELS, FLOOR_LABELS } from '../labels';
+import type { AppSettings, LocationKind, OrderDetail, OrderEventDto, PickLineDto, ShoppingDateFlag, StoreInfo } from '../../shared/types';
 
 type OrderResponse = { order: OrderDetail };
 
@@ -285,6 +287,19 @@ function ClientCard(ctx: Ctx) {
             <span>{formatDate(order.requestedDate)}</span>
           </div>
         ) : null}
+        {order.shoppingDateFlag ? (
+          <div className="row">
+            <span>Date note</span>
+            <span>{DATE_FLAG_LABELS[order.shoppingDateFlag]}</span>
+          </div>
+        ) : null}
+        <div className="row">
+          <span>Floor · elevator</span>
+          <span>
+            {order.apartmentFloor ? FLOOR_LABELS[order.apartmentFloor] : 'Floor unknown'} ·{' '}
+            {order.elevator ? `elevator: ${ELEVATOR_LABELS[order.elevator].toLowerCase()}` : 'elevator unknown'}
+          </span>
+        </div>
         <div className="row">
           <span>IKEA store</span>
           <span>{storeName(order.storeId)}</span>
@@ -306,6 +321,10 @@ function ClientCard(ctx: Ctx) {
               email: form.email || null,
               address: form.address,
               deliveryDate: form.deliveryDate || null,
+              requestedDate: form.requestedDate || null,
+              shoppingDateFlag: form.shoppingDateFlag || null,
+              apartmentFloor: form.apartmentFloor || null,
+              elevator: form.elevator || null,
               storeId: form.storeId,
             });
           }}
@@ -325,7 +344,40 @@ function ClientCard(ctx: Ctx) {
             <textarea id="c-address" className="input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} required maxLength={300} />
           </Field>
           <div className="grid-2">
-            <Field label="IKEA shopping date" htmlFor="c-date">
+            <Field label="Floor" htmlFor="c-floor">
+              <select id="c-floor" className="input" value={form.apartmentFloor} onChange={(e) => setForm({ ...form, apartmentFloor: e.target.value as ApartmentFloor | '' })}>
+                <option value="">Unknown</option>
+                {FLOOR_OPTIONS.map((f) => (
+                  <option key={f} value={f}>
+                    {FLOOR_LABELS[f]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Elevator to that floor" htmlFor="c-elevator">
+              <select id="c-elevator" className="input" value={form.elevator} onChange={(e) => setForm({ ...form, elevator: e.target.value as ElevatorAnswer | '' })}>
+                <option value="">Unknown</option>
+                {ELEVATOR_OPTIONS.map((v) => (
+                  <option key={v} value={v}>
+                    {ELEVATOR_LABELS[v]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Date the client asked for" htmlFor="c-req">
+              <input id="c-req" className="input" type="date" value={form.requestedDate} onChange={(e) => setForm({ ...form, requestedDate: e.target.value })} />
+            </Field>
+            <Field label="Date note" htmlFor="c-flag">
+              <select id="c-flag" className="input" value={form.shoppingDateFlag} onChange={(e) => setForm({ ...form, shoppingDateFlag: e.target.value as ShoppingDateFlag | '' })}>
+                <option value="">—</option>
+                {(Object.keys(DATE_FLAG_LABELS) as ShoppingDateFlag[]).map((f) => (
+                  <option key={f} value={f}>
+                    {DATE_FLAG_LABELS[f]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Confirmed IKEA shopping date" htmlFor="c-date">
               <input id="c-date" className="input" type="date" value={form.deliveryDate} onChange={(e) => setForm({ ...form, deliveryDate: e.target.value })} />
             </Field>
             <Field label="IKEA store" htmlFor="c-store" hint="Changing the store re-checks stock">
@@ -359,6 +411,10 @@ const clientForm = (o: OrderDetail) => ({
   email: o.email ?? '',
   address: o.address,
   deliveryDate: o.deliveryDate ?? '',
+  requestedDate: o.requestedDate ?? '',
+  shoppingDateFlag: (o.shoppingDateFlag ?? '') as ShoppingDateFlag | '',
+  apartmentFloor: (o.apartmentFloor ?? '') as ApartmentFloor | '',
+  elevator: (o.elevator ?? '') as ElevatorAnswer | '',
   storeId: o.storeId,
 });
 
@@ -368,11 +424,13 @@ function TotalsCard(ctx: Ctx) {
   const [editing, setEditing] = useState(false);
   const [fee, setFee] = useState('');
   const [manual, setManual] = useState('');
+  const [stair, setStair] = useState('');
   const [error, setError] = useState<string | null>(null);
   const patch = usePatch(ctx, () => setEditing(false));
   const open = () => {
     setFee(String(agorotToShekels(order.serviceFee)));
     setManual(order.manualTotal ? String(agorotToShekels(order.manualTotal)) : '');
+    setStair(order.stairFeeOverride !== null ? String(agorotToShekels(order.stairFeeOverride)) : '');
     setError(null);
     setEditing(true);
   };
@@ -382,7 +440,8 @@ function TotalsCard(ctx: Ctx) {
       const serviceFee = parseShekelInput(fee);
       if (serviceFee === null) throw new RangeError('Service fee is required');
       const manualTotal = parseShekelInput(manual);
-      patch.mutate({ serviceFee, manualTotal: manualTotal && manualTotal > 0 ? manualTotal : null });
+      const stairFeeOverride = parseShekelInput(stair);
+      patch.mutate({ serviceFee, manualTotal: manualTotal && manualTotal > 0 ? manualTotal : null, stairFeeOverride });
     } catch (err) {
       setError((err as Error).message);
     }
@@ -401,7 +460,7 @@ function TotalsCard(ctx: Ctx) {
       <div className="rows">
         <div className="row">
           <span>IKEA items ({t.itemLines} lines)</span>
-          <strong>{formatILS(t.ikeaTotal)}</strong>
+          <strong>{t.unpricedLines > 0 ? `${formatILS(t.ikeaTotal)} + ?` : formatILS(t.ikeaTotal)}</strong>
         </div>
         <div className="row">
           <span>Service / delivery fee</span>
@@ -417,6 +476,20 @@ function TotalsCard(ctx: Ctx) {
           </span>
           <strong>{formatILS(t.extraFee)}</strong>
         </div>
+        <div className="row">
+          <span>
+            Stair carrying
+            <br />
+            <small>
+              {order.stairFeeOverride !== null
+                ? 'set manually'
+                : order.stairFeeStandard !== null
+                  ? 'standard rate from floor / elevator'
+                  : 'needs your decision (floor or elevator unknown)'}
+            </small>
+          </span>
+          <strong>{t.stairFee === null ? <span className="chip chip--warn">pending</span> : formatILS(t.stairFee)}</strong>
+        </div>
         {t.adjustment !== 0 ? (
           <div className="row">
             <span>Calculated total</span>
@@ -431,13 +504,36 @@ function TotalsCard(ctx: Ctx) {
         ) : null}
         <div className="row row--total">
           <span>Client pays</span>
-          <strong>{formatILS(t.total)}</strong>
+          <strong>
+            {formatILS(t.total)}
+            {!t.final ? <span className="chip chip--warn" style={{ marginInlineStart: 6 }}>not final</span> : null}
+          </strong>
         </div>
         <div className="row">
           <span>Packages</span>
-          <span>{t.packages}</span>
+          <span>{t.packagesComplete ? t.packages : `${t.packages}+ (some unknown)`}</span>
         </div>
+        <div className="row">
+          <span>Total weight</span>
+          <span>{order.logistics.totalWeightKg !== null ? `${order.logistics.totalWeightKg} kg` : 'unknown'}</span>
+        </div>
+        {order.logistics.largest ? (
+          <div className="row">
+            <span>Longest package</span>
+            <span>
+              {order.logistics.largest.name} · {order.logistics.largest.maxSideCm} cm
+            </span>
+          </div>
+        ) : null}
       </div>
+      {order.logistics.oversized.length > 0 ? (
+        <div className="alert alert--warn" style={{ marginTop: 8 }}>
+          <p>
+            Packages longer than {order.logistics.maxPackageSideCm} cm — check that they fit the vehicle:{' '}
+            {order.logistics.oversized.map((o) => `${o.name} ${formatItemNo(o.itemNo)} (${o.maxSideCm} cm)`).join(', ')}
+          </p>
+        </div>
+      ) : null}
       {t.unpricedLines > 0 ? (
         <p className="hint" style={{ color: 'var(--danger)', fontSize: 13 }}>
           {t.unpricedLines} line(s) have no IKEA price and are not included.
@@ -447,6 +543,13 @@ function TotalsCard(ctx: Ctx) {
         <form onSubmit={submit} style={{ padding: 0 }}>
           <Field label="Service / delivery fee, ₪" htmlFor="p-fee" hint={`Default ${formatILS(rules.serviceFeeDefault)}`}>
             <input id="p-fee" className="input" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} />
+          </Field>
+          <Field
+            label="Stair carrying, ₪ (optional)"
+            htmlFor="p-stair"
+            hint={`Leave empty for the standard rate${order.stairFeeStandard !== null ? ` (${formatILS(order.stairFeeStandard)})` : ' — not available: floor or elevator unknown'}. 0 = no charge.`}
+          >
+            <input id="p-stair" className="input" inputMode="decimal" value={stair} onChange={(e) => setStair(e.target.value)} />
           </Field>
           <Field label="Manual total, ₪ (optional)" htmlFor="p-manual" hint="Overrides the calculated total. Leave empty to use the calculation." error={error}>
             <input id="p-manual" className="input" inputMode="decimal" value={manual} onChange={(e) => setManual(e.target.value)} />
@@ -475,9 +578,15 @@ function MessageCard({ order, settings }: { order: OrderDetail; settings: AppSet
         totals: order.totals,
         storeName: storeName(order.storeId),
         deliveryDate: order.deliveryDate,
+        requestedDate: order.requestedDate,
+        shoppingDateFlag: order.shoppingDateFlag,
         deliveryTimeText: settings.deliveryTimeText,
         availabilityCheckedAt: order.availabilityCheckedAt,
+        importStatus: order.importStatus,
         pickLines: order.pickLines,
+        items: order.items,
+        apartmentFloor: order.apartmentFloor,
+        stairFeeStandard: order.stairFeeStandard,
         workingListUrl: order.workingListUrl,
         customerListUrl: order.customerListUrl,
         businessName: settings.businessName,
@@ -672,12 +781,17 @@ function ItemsCard({ order, applyOrder, onError }: Ctx) {
             {i.imageUrl ? <img src={i.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="noimg">no image</span>}
             <div>
               <h3>
-                {i.name} {i.itemType === 'SPR' ? <span className="chip">set · {i.children.length} parts</span> : null}
+                {i.name} {i.itemType === 'SPR' ? <span className="chip">set · {i.children.length} parts</span> : null}{' '}
+                {i.setStockStatus ? (
+                  <span className={`chip chip--${i.setStockStatus.toLowerCase()}`}>
+                    set {i.setStockStatus === 'OUT' ? 'not available' : `only ${i.setStock ?? 0} available`}
+                  </span>
+                ) : null}
               </h3>
               <p dir="auto">{i.description}</p>
               <span className="num">
                 {i.itemType === 'SPR' ? 's' : ''}
-                {formatItemNo(i.itemNo)} · {i.packagesPerUnit} pkg/unit
+                {formatItemNo(i.itemNo)} · {i.packagesPerUnit ?? '?'} pkg/unit
               </span>
             </div>
             <div className="price">

@@ -41,6 +41,27 @@ describe('public order form', () => {
     expect((await submit({ requestedDate: '2020-01-01' }, '10.0.0.3')).statusCode).toBe(400);
   });
 
+  it('prices stair carrying from the client’s answers, and waits for the operator when unknown', async () => {
+    t.ikea.lists.set('PUB001', [{ itemNo: '20207410', itemQty: '1' }]);
+    const stairs = await submit({ apartmentFloor: '3', elevator: 'no' }, '10.0.0.4');
+    expect(stairs.statusCode, stairs.body).toBe(201);
+    let o = (await admin.get(`/api/orders?queue=new&q=%23${stairs.json().reference}`)).json().orders[0];
+    let d = (await admin.get(`/api/orders/${o.id}`)).json().order;
+    expect(d.totals).toMatchObject({ stairFee: 12_000, total: 24_500 + 30_000 + 12_000, final: true });
+    expect(d.stairFeeStandard).toBe(12_000);
+
+    const unknown = await submit({ apartmentFloor: '10+', elevator: 'no' }, '10.0.0.4');
+    o = (await admin.get(`/api/orders?queue=new&q=%23${unknown.json().reference}`)).json().orders[0];
+    expect(o.totalFinal).toBe(false);
+    d = (await admin.get(`/api/orders/${o.id}`)).json().order;
+    expect(d.totals.stairFee).toBeNull();
+    const res = await admin.patch(`/api/orders/${o.id}`, { version: d.version, stairFeeOverride: 30_000 });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json().order.totals).toMatchObject({ stairFee: 30_000, final: true });
+    expect((await admin.get(`/api/orders?queue=new&q=%23${unknown.json().reference}`)).json().orders[0].totalFinal).toBe(true);
+    expect((await submit({ apartmentFloor: '11' }, '10.0.0.4')).statusCode).toBe(400);
+  });
+
   it('is idempotent for double submits', async () => {
     t.ikea.lists.set('PUB001', [{ itemNo: '20207410', itemQty: '1' }]);
     const key = randomUUID();

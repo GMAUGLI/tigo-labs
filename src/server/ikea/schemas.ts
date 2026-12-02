@@ -33,6 +33,16 @@ const localised = z.object({
     .object({ referenceMeasurements: z.array(z.object({ metric: z.string().optional() })).optional() })
     .optional(),
   media: z.array(media).optional(),
+  packageMeasurements: z
+    .array(
+      z.object({
+        type: z.string(),
+        valueMetric: z.union([z.string(), z.number()]).optional(),
+        unitMetric: z.string().optional(),
+        packNo: z.union([z.number(), z.string()]).optional(),
+      }),
+    )
+    .optional(),
 });
 
 const communication = z.object({
@@ -45,12 +55,14 @@ const communication = z.object({
 
 const salesPrice = z.object({
   itemKey,
+  classUnitKey: classUnitKey.optional(),
   salesPrices: z.array(z.object({ type: z.string(), priceInclTax: z.number(), currencyCode: z.string().optional() })),
 });
 
 const availability = z.object({
   itemKey,
   classUnitKey,
+  availableForCashCarry: z.boolean().optional(),
   buyingOption: z
     .object({
       cashCarry: z

@@ -154,7 +154,10 @@ function OrderCard({ order: o }: { order: OrderSummary }) {
       ) : null}
       <div className="order-card__foot">
         <span>{formatDateTime(o.createdAt)}</span>
-        <strong>{formatILS(o.total)}</strong>
+        <strong>
+          {formatILS(o.total)}
+          {!o.totalFinal ? <span className="chip chip--warn" style={{ marginInlineStart: 6, verticalAlign: 'middle' }}>pending</span> : null}
+        </strong>
       </div>
     </Link>
   );

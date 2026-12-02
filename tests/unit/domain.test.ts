@@ -42,9 +42,14 @@ describe('pricing (rules verified against TIGO Stable)', () => {
     ];
     const t = computeTotals({ lines, serviceFee: 30000, manualTotal: null, rules: DEFAULT_PRICING });
     expect(t).toMatchObject({ ikeaTotal: 221500, packages: 11, itemLines: 3, extraFee: 0, calculatedTotal: 251500, total: 251500, adjustment: 0, unpricedLines: 1 });
+    expect(t.final).toBe(false); // a line without price: the total is not final
     const m = computeTotals({ lines, serviceFee: 30000, manualTotal: 250000, rules: DEFAULT_PRICING });
     expect(m.total).toBe(250000);
-    expect(m.adjustment).toBe(-1500);
+    expect(m.final).toBe(true); // the operator decided
+    expect(m.adjustment).toBe(0); // no "discount" against an incomplete calculation
+    const priced = lines.slice(0, 2);
+    const p = computeTotals({ lines: priced, serviceFee: 30000, manualTotal: 250000, rules: DEFAULT_PRICING });
+    expect(p.adjustment).toBe(250000 - (221500 + 30000));
     // A zero manual total is treated as "not set" (same as Stable's manualTotal > 0 rule)
     expect(computeTotals({ lines, serviceFee: 30000, manualTotal: 0, rules: DEFAULT_PRICING }).manualTotal).toBeNull();
   });

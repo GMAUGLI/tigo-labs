@@ -59,6 +59,9 @@ function PricingSettings() {
       freeItemLines: String(s.freeItemLines),
       extraItemFee: String(agorotToShekels(s.extraItemFee)),
       roundingStep: String(agorotToShekels(s.roundingStep)),
+      stairFeeFirstFloor: String(agorotToShekels(s.stairFeeFirstFloor)),
+      stairFeePerExtraFloor: String(agorotToShekels(s.stairFeePerExtraFloor)),
+      maxPackageSideCm: String(s.maxPackageSideCm),
       defaultStoreId: s.defaultStoreId,
       deliveryTimeText: s.deliveryTimeText,
       businessName: s.businessName,
@@ -89,6 +92,9 @@ function PricingSettings() {
         freeItemLines: free,
         extraItemFee: parseShekelInput(form.extraItemFee ?? '') ?? 0,
         roundingStep: parseShekelInput(form.roundingStep ?? '') ?? 0,
+        stairFeeFirstFloor: parseShekelInput(form.stairFeeFirstFloor ?? '') ?? 0,
+        stairFeePerExtraFloor: parseShekelInput(form.stairFeePerExtraFloor ?? '') ?? 0,
+        maxPackageSideCm: Number(form.maxPackageSideCm),
         defaultStoreId: form.defaultStoreId!,
         deliveryTimeText: form.deliveryTimeText!,
         businessName: form.businessName!,
@@ -115,6 +121,15 @@ function PricingSettings() {
         </Field>
         <Field label="Round-up suggestion step, ₪" htmlFor="s-round" hint="0 disables the suggestion">
           <input id="s-round" className="input" inputMode="decimal" value={form.roundingStep} onChange={set('roundingStep')} />
+        </Field>
+        <Field label="Stairs, 1st floor without elevator, ₪" htmlFor="s-stair1">
+          <input id="s-stair1" className="input" inputMode="decimal" value={form.stairFeeFirstFloor} onChange={set('stairFeeFirstFloor')} />
+        </Field>
+        <Field label="Stairs, each further floor, ₪" htmlFor="s-stairN" hint="10th floor or higher / basement: decided per order">
+          <input id="s-stairN" className="input" inputMode="decimal" value={form.stairFeePerExtraFloor} onChange={set('stairFeePerExtraFloor')} />
+        </Field>
+        <Field label="Max package side, cm" htmlFor="s-side" hint="Longer packages are flagged: check that they fit the vehicle">
+          <input id="s-side" className="input" inputMode="numeric" value={form.maxPackageSideCm} onChange={set('maxPackageSideCm')} />
         </Field>
         <Field label="Default IKEA store" htmlFor="s-store">
           <select id="s-store" className="input" value={form.defaultStoreId} onChange={set('defaultStoreId')}>

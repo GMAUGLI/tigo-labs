@@ -74,6 +74,9 @@ export class IkeaClient {
         method: 'GET',
       });
       const data = parseOrThrow(itemMetaResponse, body, 'item-meta-data').productListData;
+      if (data.storeId !== undefined && data.storeId !== storeId) {
+        throw new IkeaError('UPSTREAM_CONTRACT', `IKEA answered for store ${data.storeId} instead of ${storeId}`);
+      }
       merged.communications.push(...data.communications);
       merged.salesPrices.push(...data.salesPrices);
       merged.availabilities.push(...data.availabilities);

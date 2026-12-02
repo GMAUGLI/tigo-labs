@@ -7,6 +7,7 @@ import type { AppSettings } from '../../shared/types';
 export const DEFAULT_SETTINGS: AppSettings = {
   ...DEFAULT_PRICING,
   defaultStoreId: '613',
+  maxPackageSideCm: 220,
   deliveryTimeText: '9:00–11:00 PM',
   businessName: 'The IKEA Guy',
   intakeEnabled: true,
@@ -19,6 +20,9 @@ export const settingsSchema = z.object({
   freeItemLines: z.number().int().min(0).max(500),
   extraItemFee: money,
   roundingStep: z.number().int().min(0).max(100_000),
+  stairFeeFirstFloor: money,
+  stairFeePerExtraFloor: money,
+  maxPackageSideCm: z.number().int().min(50).max(1000),
   defaultStoreId: z.string().refine(isKnownStore, 'Unknown IKEA store'),
   deliveryTimeText: z.string().trim().max(60),
   businessName: z.string().trim().min(1).max(60),

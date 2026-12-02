@@ -2,10 +2,22 @@ import type { PoolClient } from 'pg';
 import type { Queryable } from '../../db/pool';
 import type { BuiltItem, BuiltPickLine } from '../../ikea/mapper';
 import { comparePickLines } from '../../ikea/mapper';
-import { computeTotals, type PricingRules } from '../../../shared/pricing';
+import { computeLogistics } from '../../ikea/mapper';
+import { getSettings } from '../settings';
+import {
+  computeTotals,
+  effectiveStairFee,
+  standardStairFee,
+  withPricingDefaults,
+  type ApartmentFloor,
+  type ElevatorAnswer,
+  type PricingRules,
+} from '../../../shared/pricing';
+import { TERMINAL_STATUSES } from '../../../shared/status';
 import { QUEUES, type OrderStatus, type QueueId } from '../../../shared/status';
 import type {
   ImportStatus,
+  ShoppingDateFlag,
   LocationKind,
   OrderDetail,
   OrderEventDto,
@@ -34,6 +46,12 @@ export interface OrderRow {
   store_id: string;
   delivery_date: string | null;
   requested_date: string | null;
+  apartment_floor: ApartmentFloor | null;
+  elevator: ElevatorAnswer | null;
+  stair_fee_override: number | null;
+  stair_fee: number | null;
+  shopping_date_flag: ShoppingDateFlag | null;
+  total_final: boolean;
   service_fee: number;
   manual_total: number | null;
   pricing_rules: PricingRules;
@@ -67,6 +85,8 @@ export interface NewOrder {
   storeId: string;
   deliveryDate: string | null;
   requestedDate?: string | null;
+  apartmentFloor?: ApartmentFloor | null;
+  elevator?: ElevatorAnswer | null;
   serviceFee: number;
   pricingRules: PricingRules;
   idempotencyKey: string | null;
@@ -76,8 +96,9 @@ export async function insertOrder(db: Queryable, o: NewOrder): Promise<{ id: str
   const { rows } = await db.query<{ id: string; number: number }>(
     `INSERT INTO customer_order
        (status, source, client_name, phone, phone_normalized, email, address, customer_notes, internal_notes,
-        customer_list_url, customer_list_code, store_id, delivery_date, service_fee, pricing_rules, idempotency_key, requested_date)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+        customer_list_url, customer_list_code, store_id, delivery_date, service_fee, pricing_rules, idempotency_key, requested_date,
+        apartment_floor, elevator)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
      RETURNING id, number`,
     [
       o.status ?? 'NEW',
@@ -97,6 +118,8 @@ export async function insertOrder(db: Queryable, o: NewOrder): Promise<{ id: str
       JSON.stringify(o.pricingRules),
       o.idempotencyKey,
       o.requestedDate ?? null,
+      o.apartmentFloor ?? null,
+      o.elevator ?? null,
     ],
   );
   return rows[0]!;
@@ -150,8 +173,8 @@ export async function replaceContent(
   for (const it of items) {
     await tx.query(
       `INSERT INTO order_item (order_id, position, item_no, item_type, name, description, image_url, qty, unit_price,
-                               family_price, packages_per_unit, children, found)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+                               family_price, packages_per_unit, children, found, set_stock, set_stock_status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
       [
         orderId,
         it.position,
@@ -166,14 +189,17 @@ export async function replaceContent(
         it.packagesPerUnit,
         JSON.stringify(it.children),
         it.found,
+        it.setStock,
+        it.setStockStatus,
       ],
     );
   }
   for (const pl of pickLines) {
     await tx.query(
       `INSERT INTO order_pick_line (order_id, item_no, name, description, qty_required, stock, stock_status,
-                                    location_kind, location_label, aisle, bin, parents, picked, checked_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+                                    location_kind, location_label, aisle, bin, parents, picked, checked_at,
+                                    unit_weight_g, max_side_mm)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
       [
         orderId,
         pl.itemNo,
@@ -189,6 +215,8 @@ export async function replaceContent(
         pl.parents,
         pickedSet.has(pl.itemNo),
         checkedAt,
+        pl.unitWeightG,
+        pl.maxSideMm,
       ],
     );
   }
@@ -198,29 +226,44 @@ export async function replaceContent(
 export async function refreshTotals(tx: Queryable, orderId: string): Promise<void> {
   const order = await getOrderRow(tx, orderId);
   if (!order) return;
-  const { rows: items } = await tx.query<{ qty: number; unit_price: number | null; packages_per_unit: number }>(
+  const { rows: items } = await tx.query<{ qty: number; unit_price: number | null; packages_per_unit: number | null }>(
     'SELECT qty, unit_price, packages_per_unit FROM order_item WHERE order_id = $1',
     [orderId],
   );
-  const totals = computeTotals({
-    lines: items.map((i) => ({ qty: i.qty, unitPrice: i.unit_price, packagesPerUnit: i.packages_per_unit })),
-    serviceFee: order.service_fee,
-    manualTotal: order.manual_total,
-    rules: order.pricing_rules,
-  });
+  const totals = orderTotals(order, items.map((i) => ({ qty: i.qty, unitPrice: i.unit_price, packagesPerUnit: i.packages_per_unit })));
   await tx.query(
-    `UPDATE customer_order SET ikea_total = $2, item_lines = $3, packages = $4, extra_fee = $5,
-            stock_issue_count = (SELECT count(*) FROM order_pick_line WHERE order_id = $1 AND stock_status <> 'OK'),
+    `UPDATE customer_order SET ikea_total = $2, item_lines = $3, packages = $4, extra_fee = $5, stair_fee = $6, total_final = $7,
+            stock_issue_count = (SELECT count(*) FROM order_pick_line WHERE order_id = $1 AND stock_status <> 'OK')
+                              + (SELECT count(*) FROM order_item WHERE order_id = $1 AND set_stock_status IS NOT NULL),
             updated_at = now()
       WHERE id = $1`,
-    [orderId, totals.ikeaTotal, totals.itemLines, totals.packages, totals.extraFee],
+    [orderId, totals.ikeaTotal, totals.itemLines, totals.packages, totals.extraFee, totals.stairFee, totals.final],
   );
+}
+
+/** Totals of an order: its own pricing snapshot, fees and effective stair fee. */
+export function orderTotals(order: OrderRow, lines: { qty: number; unitPrice: number | null; packagesPerUnit: number | null }[]) {
+  const rules = withPricingDefaults(order.pricing_rules);
+  return computeTotals({
+    lines,
+    serviceFee: order.service_fee,
+    manualTotal: order.manual_total,
+    stairFee: effectiveStairFee({
+      override: order.stair_fee_override,
+      floor: order.apartment_floor,
+      elevator: order.elevator,
+      closed: TERMINAL_STATUSES.includes(order.status),
+      rules,
+    }),
+    rules,
+  });
 }
 
 const SUMMARY_COLUMNS = `
   id, number, status, source, client_name AS "clientName", phone, email, address, store_id AS "storeId",
   delivery_date AS "deliveryDate", requested_date AS "requestedDate", item_lines AS "itemLines", packages, extra_fee AS "extraFee",
-  COALESCE(manual_total, ikea_total + service_fee + extra_fee) AS total, import_status AS "importStatus",
+  COALESCE(manual_total, ikea_total + service_fee + extra_fee + COALESCE(stair_fee, 0)) AS total,
+  total_final AS "totalFinal", import_status AS "importStatus",
   stock_issue_count AS "stockIssueCount", created_at AS "createdAt", updated_at AS "updatedAt"`;
 
 export interface ListQuery {
@@ -285,7 +328,7 @@ export async function queueCounts(db: Queryable): Promise<Record<QueueId, number
 export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDetail | null> {
   const o = await getOrderRow(db, id);
   if (!o) return null;
-  const [items, pick, events, dups] = await Promise.all([
+  const [items, pick, events, dups, settings] = await Promise.all([
     db.query<{
       id: number;
       position: number;
@@ -297,9 +340,11 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
       qty: number;
       unit_price: number | null;
       family_price: number | null;
-      packages_per_unit: number;
+      packages_per_unit: number | null;
       children: OrderItemDto['children'];
       found: boolean;
+      set_stock: number | null;
+      set_stock_status: 'LOW' | 'OUT' | null;
     }>('SELECT * FROM order_item WHERE order_id = $1 ORDER BY position', [id]),
     db.query<{
       id: number;
@@ -316,6 +361,8 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
       parents: string[];
       picked: boolean;
       checked_at: Date;
+      unit_weight_g: number | null;
+      max_side_mm: number | null;
     }>('SELECT * FROM order_pick_line WHERE order_id = $1', [id]),
     db.query<{ id: number; at: Date; actor_name: string | null; type: string; data: Record<string, unknown> }>(
       `SELECT e.id, e.at, u.name AS actor_name, e.type, e.data
@@ -332,6 +379,7 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
         ORDER BY created_at DESC LIMIT 5`,
       [id, o.customer_list_code, o.phone_normalized, o.created_at],
     ),
+    getSettings(db),
   ]);
 
   const itemDtos: OrderItemDto[] = items.rows.map((i) => ({
@@ -348,6 +396,8 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
     packagesPerUnit: i.packages_per_unit,
     children: i.children,
     found: i.found,
+    setStock: i.set_stock,
+    setStockStatus: i.set_stock_status,
   }));
   const pickDtos: PickLineDto[] = pick.rows
     .map((p) => ({
@@ -365,6 +415,8 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
       parents: p.parents,
       picked: p.picked,
       checkedAt: iso(p.checked_at)!,
+      unitWeightG: p.unit_weight_g,
+      maxSideMm: p.max_side_mm,
     }))
     .sort((a, b) =>
       comparePickLines(
@@ -372,12 +424,11 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
         { name: b.name, location: { kind: b.locationKind, aisle: b.aisle, bin: b.bin } },
       ),
     );
-  const totals = computeTotals({
-    lines: itemDtos.map((i) => ({ qty: i.qty, unitPrice: i.unitPrice, packagesPerUnit: i.packagesPerUnit })),
-    serviceFee: o.service_fee,
-    manualTotal: o.manual_total,
-    rules: o.pricing_rules,
-  });
+  const totals = orderTotals(
+    o,
+    itemDtos.map((i) => ({ qty: i.qty, unitPrice: i.unitPrice, packagesPerUnit: i.packagesPerUnit })),
+  );
+  const rules = withPricingDefaults(o.pricing_rules);
   const eventDtos: OrderEventDto[] = events.rows.map((e) => ({
     id: e.id,
     at: iso(e.at)!,
@@ -403,8 +454,9 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
     packages: totals.packages,
     extraFee: totals.extraFee,
     total: totals.total,
+    totalFinal: totals.final,
     importStatus: o.import_status,
-    stockIssueCount: pickDtos.filter((p) => p.stockStatus !== 'OK').length,
+    stockIssueCount: pickDtos.filter((p) => p.stockStatus !== 'OK').length + itemDtos.filter((i) => i.setStockStatus).length,
     createdAt: iso(o.created_at)!,
     updatedAt: iso(o.updated_at)!,
     customerNotes: o.customer_notes,
@@ -414,8 +466,14 @@ export async function getOrderDetail(db: Queryable, id: string): Promise<OrderDe
     workingListUrl: o.working_list_url,
     serviceFee: o.service_fee,
     manualTotal: o.manual_total,
-    pricingRules: o.pricing_rules,
+    apartmentFloor: o.apartment_floor,
+    elevator: o.elevator,
+    stairFeeOverride: o.stair_fee_override,
+    stairFeeStandard: standardStairFee(o.apartment_floor, o.elevator, rules),
+    shoppingDateFlag: o.shopping_date_flag,
+    pricingRules: rules,
     totals,
+    logistics: computeLogistics(pickDtos, settings.maxPackageSideCm),
     importError: o.import_error,
     importedAt: iso(o.imported_at),
     availabilityCheckedAt: iso(o.availability_checked_at),
