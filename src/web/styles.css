@@ -88,7 +88,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .top-nav { display: none; gap: 4px; }
 .top-nav a { padding: 8px 12px; border-radius: 999px; color: var(--muted); font-weight: 600; }
 .top-nav a.active, .top-nav a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
-.user-chip { font-size: 13px; color: var(--muted); display: none; }
+.user-chip { font-size: 13px; color: var(--muted); max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 main.page { max-width: 1180px; margin: 0 auto; padding: 16px 16px 96px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
@@ -108,7 +108,7 @@ main.page { max-width: 1180px; margin: 0 auto; padding: 16px 16px 96px; }
 
 @media (min-width: 860px) {
   .top-nav { display: flex; }
-  .user-chip { display: block; }
+  .user-chip { max-width: 220px; }
   .bottom-nav { display: none; }
   main.page { padding: 24px 24px 48px; }
   .page-head h1 { font-size: 32px; }

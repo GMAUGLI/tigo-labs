@@ -38,7 +38,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
           {user?.role === 'admin' ? <NavLink to="/settings">Settings</NavLink> : null}
         </nav>
         <span className="app-header__spacer" />
-        <span className="user-chip">{user?.name}</span>
+        <Link to="/account" className="user-chip" title="Account and password">
+          {user?.name}
+        </Link>
         <button type="button" className="btn btn--sm" onClick={() => void logout()}>
           Log out
         </button>

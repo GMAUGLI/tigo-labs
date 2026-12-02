@@ -11,6 +11,7 @@ import { NewOrderPage } from './pages/NewOrderPage';
 import { OrderPage } from './pages/OrderPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AccountPage } from './pages/AccountPage';
 import './styles.css';
 
 const queryClient = new QueryClient({
@@ -57,6 +58,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/orders/new" element={<Protected><NewOrderPage /></Protected>} />
               <Route path="/orders/:id" element={<Protected><OrderPage /></Protected>} />
               <Route path="/settings" element={<Protected><SettingsPage /></Protected>} />
+              <Route path="/account" element={<Protected><AccountPage /></Protected>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AuthProvider>

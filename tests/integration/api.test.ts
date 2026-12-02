@@ -78,6 +78,17 @@ describe('authentication & request security', () => {
     expect(reuse.statusCode).toBe(401);
   });
 
+  it('lets a user change their own password and signs out their other sessions', async () => {
+    const a = await Session.login(t.app, OPERATOR);
+    const b = await Session.login(t.app, OPERATOR);
+    expect((await a.post('/api/auth/password', { currentPassword: 'wrong-password-x', newPassword: 'another-password-1' })).statusCode).toBe(422);
+    expect((await a.post('/api/auth/password', { currentPassword: OPERATOR.password, newPassword: 'short' })).statusCode).toBe(400);
+    expect((await a.post('/api/auth/password', { currentPassword: OPERATOR.password, newPassword: 'another-password-1' })).statusCode).toBe(200);
+    expect((await a.get('/api/orders')).statusCode).toBe(200); // this session stays
+    expect((await b.get('/api/orders')).statusCode).toBe(401); // the other one is signed out
+    expect((await a.post('/api/auth/password', { currentPassword: 'another-password-1', newPassword: OPERATOR.password })).statusCode).toBe(200);
+  });
+
   it('keeps settings and user management for administrators', async () => {
     const op = await Session.login(t.app, OPERATOR);
     expect((await op.get('/api/settings')).statusCode).toBe(200);

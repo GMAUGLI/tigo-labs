@@ -13,7 +13,7 @@ import type { IkeaClient } from './ikea/client';
 import { indexProductData } from './ikea/mapper';
 import { AppError, badRequest, forbidden, notFound, toAppError, unauthorized } from './lib/errors';
 import { toCsv } from './lib/csv';
-import { getDummyHash, verifyPassword } from './modules/auth/password';
+import { getDummyHash, hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from './modules/auth/password';
 import { createSession, destroySession, findSession, SESSION_COOKIE, type SessionUser } from './modules/auth/sessions';
 import { getSettings, saveSettings, settingsSchema } from './modules/settings';
 import { createUser, createUserSchema, listUsers, updateUser, updateUserSchema } from './modules/users';
@@ -198,6 +198,26 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
   app.get('/api/auth/me', async (req) =>
     req.user ? { user: publicUser(req.user), csrfToken: req.user.csrfToken } : { user: null, csrfToken: null },
+  );
+
+  // Any signed-in user changes their own password; other sessions of that user are signed out.
+  const passwordSchema = z
+    .object({ currentPassword: z.string().min(1).max(200), newPassword: z.string().min(MIN_PASSWORD_LENGTH).max(200) })
+    .strict();
+  app.post(
+    '/api/auth/password',
+    { preHandler: requireUser, config: { rateLimit: { max: config.LOGIN_RATE_LIMIT_PER_15MIN, timeWindow: '15 minutes' } } },
+    async (req) => {
+      const body = parse(passwordSchema, req.body);
+      const { rows } = await db.query<{ password_hash: string }>('SELECT password_hash FROM app_user WHERE id = $1', [req.user!.id]);
+      if (!rows[0] || !(await verifyPassword(body.currentPassword, rows[0].password_hash))) {
+        throw new AppError(422, 'WRONG_PASSWORD', 'The current password is not correct', { field: 'currentPassword' });
+      }
+      if (body.newPassword === body.currentPassword) throw new AppError(422, 'SAME_PASSWORD', 'Choose a different password', { field: 'newPassword' });
+      await db.query('UPDATE app_user SET password_hash = $2 WHERE id = $1', [req.user!.id, await hashPassword(body.newPassword)]);
+      await db.query('DELETE FROM user_session WHERE user_id = $1 AND token_hash <> $2', [req.user!.id, req.user!.tokenHash]);
+      return { ok: true };
+    },
   );
 
   // ---------- users (admin) ----------
